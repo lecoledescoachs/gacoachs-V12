@@ -1,0 +1,220 @@
+---
+import Film from '../../components/motion/Film.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Crumbs from '../../components/rb/Crumbs.astro';
+import Icones from '../../components/rb/Icones.astro';
+import CoachCard from '../../components/CoachCard.astro';
+import '../../styles/rebrand.css';
+import articles from '../../data/articles.json';
+import salles from '../../data/salles.json';
+import { coachesReseau as coaches } from '../../data/coaches.js';
+
+// Page de saison : reprise du sport en janvier. Salles et coachs viennent des données du site.
+const sallesReseau = (salles as any[]).filter((s) => s.reseauOfficiel !== false);
+const salleParSlug = Object.fromEntries(salles.map((s: any) => [s.slug, s]));
+const guides = ['resolutions-sportives-2027-plan-de-janvier-semaine-par-semaine', 'y-a-t-il-des-coachs-sportifs-dans-les-salles-basic-fit', 'reprendre-le-sport-apres-les-fetes-premiere-semaine', 'combien-de-seances-par-semaine-pour-reprendre-le-sport', 'perte-de-poids-apres-les-fetes-sans-regime', 'reprendre-la-musculation-apres-une-pause-programme-4-semaines', 'salle-de-sport-en-janvier-affluence-meilleurs-horaires', 'coach-sportif-ou-seul-ou-application-comparatif', 'bilan-sante-coach-sportif-deroule-et-contenu', 'bonnes-resolutions-sportives-pourquoi-elles-echouent', 'reprendre-le-sport-apres-plusieurs-annees-d-arret', 'reprendre-le-sport-apres-une-pause-erreurs-a-eviter', 'perte-de-poids-a-orleans-par-ou-commencer']
+  .map((g) => (articles as any[]).find((a) => a.slug === g)).filter(Boolean);
+const nbCoachs = coaches.length;
+const nbSalles = sallesReseau.length;
+
+const enBref = [
+  `Le plus simple pour reprendre en janvier : choisir une salle Basic-Fit près de chez toi, puis un coach du réseau GA Coachs.`,
+  `${nbCoachs} coachs sportifs diplômés dans ${nbSalles} salles autour d'Orléans (Olivet, Orléans, Saran, Fleury-les-Aubrais).`,
+  `Tu démarres par un bilan santé d'environ une heure : une séance, des analyses, un retour clair.`,
+  `Il te faut un abonnement ou un pass journée Basic-Fit. Le coaching se règle à part, avec ton coach.`,
+  `Pas encore décidé ? Le Score Santé est gratuit et te donne un point de départ en quelques minutes.`,
+];
+
+const differemment = [
+  { avant: 'Un objectif énorme, fixé à l\'envie un soir de fête.', apres: 'Un point de départ réaliste, posé avec un coach lors du bilan santé.' },
+  { avant: 'Cinq séances par semaine pendant trois semaines, puis plus rien.', apres: 'Deux séances tenables, à jours fixes, qu\'on augmente progressivement.' },
+  { avant: 'Seul face aux machines, sans savoir quoi faire.', apres: 'Un coach de ta salle qui te guide, t\'ajuste et te relance.' },
+  { avant: 'On juge le résultat uniquement sur la balance.', apres: 'On suit aussi l\'énergie, le sommeil, la force et le moral.' },
+];
+
+const plan = [
+  { t: 'Semaine 1 : on y va doucement', x: 'Deux séances courtes, des mouvements simples, aucune recherche de performance. L\'objectif est de revenir dans la salle et de repérer ce qui va bien et ce qui tire.' },
+  { t: 'Semaine 2 : on installe le rythme', x: 'Deux à trois séances à jours fixes dans ton agenda. Un rythme tenable vaut mieux qu\'un grand début suivi d\'un abandon.' },
+  { t: 'Semaine 3 : on ajoute de la charge', x: 'Ton coach augmente progressivement les charges et la durée, en gardant de la marge. Les courbatures doivent rester supportables.' },
+  { t: 'Semaine 4 : on fait le point', x: 'Bilan avec ton coach : ce qui a changé, ce qui reste difficile, et le programme des prochaines semaines.' },
+];
+
+const etapes = [
+  { t: 'Choisis ta salle', x: 'Prends celle qui est sur ton trajet : tu iras plus souvent si elle est facile d\'accès.' },
+  { t: 'Choisis ton coach', x: 'Chaque coach du réseau a son profil, ses spécialités et ses avis Google. Tu vois qui te correspond avant de réserver.' },
+  { t: 'Réserve ton bilan santé', x: 'Une séance d\'environ une heure pour faire le point, puis ton coach te propose un accompagnement.' },
+];
+
+const faqTout = [
+  { q: 'Pourquoi les bonnes résolutions sport ne durent-elles pas ?', r: 'Souvent parce que l\'objectif est trop gros, le rythme trop intense au départ, et qu\'on est seul pour tenir. Partir d\'un état des lieux, viser un rythme tenable et être accompagné aide à durer.' },
+  { q: 'Par où commencer quand on reprend le sport après des années d\'arrêt ?', r: 'Par un point de départ honnête : où tu en es physiquement, ce qui te fait mal, ce que tu veux changer. Le bilan santé avec un coach sert à ça. Ensuite, des séances courtes et régulières valent mieux qu\'un début trop intense.' },
+  { q: 'Combien de séances par semaine pour reprendre ?', r: 'Deux séances par semaine suffisent pour démarrer, trois quand le rythme est installé. Ton coach adapte selon ton emploi du temps et ta forme.' },
+  { q: 'Faut-il un abonnement Basic-Fit pour être coaché ?', r: 'Oui : il te faut un abonnement ou un pass journée Basic-Fit valide. Le coaching se règle à part, directement avec ton coach. Le premier appel est offert, et ton coach te confirme son tarif avant tout engagement.' },
+  { q: 'Je n\'ai jamais fait de sport, est-ce pour moi ?', r: 'Oui. Les coachs accompagnent les débutants, sans jugement. Le premier rendez-vous sert justement à adapter la reprise à ton niveau.' },
+  { q: 'Peut-on perdre du poids après les fêtes avec un coach ?', r: 'Ton coach construit avec toi un programme d\'entraînement et des repères de vie réalistes, sans régime extrême. Les résultats varient d\'une personne à l\'autre : le bilan santé sert à fixer un objectif réaliste.' },
+  { q: 'Je ne sais pas quel coach choisir, comment faire ?', r: 'Fais le Score Santé gratuit ou consulte les profils : spécialités, avis Google et salle. Tu peux aussi réserver un bilan avec le coach de ta salle.' },
+];
+
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Résolutions sport 2027 : reprendre en janvier à Orléans', url: 'https://gacoachs.fr/reprise-janvier/', description: 'Reprise du sport en janvier avec un coach sportif GA dans une salle Basic-Fit autour d\'Orléans.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqTout.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.r } })) },
+];
+---
+<BaseLayout
+  title="Résolutions sport 2027 à Orléans : fais différemment"
+  description="Bonnes résolutions sport 2027 à Orléans : cette année, reprends avec un coach GA dans ta salle Basic-Fit. Bilan santé, Score Santé gratuit."
+  path="/reprise-janvier/"
+  jsonLd={jsonLd}
+>
+<div class="rb rb-legacy">
+  <Icones />
+  <section class="phero">
+    <div class="lightning-bg" aria-hidden="true"></div>
+    <div class="inner">
+      <Crumbs items={[{ label: 'Accueil', href: '/' }, { label: 'Reprise de janvier', href: '/reprise-janvier/' }]} />
+      <span class="eyebrow eyebrow-dark">Résolutions 2027</span>
+      <h1>Et si, en 2027, tu faisais <span class="hl-text">différemment</span> ?</h1>
+      <p class="phero-lead">Chaque janvier, de bonnes résolutions. Cette année, change de méthode : une salle Basic-Fit près de chez toi, un coach diplômé, un premier bilan pour savoir où tu en es. Tu avances à ton rythme, sans jugement.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/score-sante/">Faire mon Score Santé gratuit</a>
+        <a class="btn btn-glass" href="#rj-salles">Choisir ma salle</a>
+      </div>
+    </div>
+  </section>
+<Film film="janvier" />
+
+
+  <section class="sec band">
+    <div class="inner">
+      <span class="eyebrow">Autrement</span>
+      <h2 class="h2">Les résolutions, tu connais. Cette année, change la méthode.</h2>
+      <p class="rj-note">On fixe un grand objectif le 1er janvier, on s'y met fort, puis la vie reprend le dessus. Ce n'est pas un manque de volonté : c'est souvent un manque de méthode, de rythme et de soutien.</p>
+      <div class="rj-vs">
+        {differemment.map((d) => (
+          <div class="rj-vs-c">
+            <p class="rj-avant"><small>Avant</small>{d.avant}</p>
+            <p class="rj-2027"><small>En 2027</small>{d.apres}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="inner vb2">
+      <div>
+        <span class="eyebrow">En bref</span>
+        <h2 class="h2">Tes résolutions 2027 à Orléans, en 30 secondes.</h2>
+      </div>
+      <ul class="vb-list">{enBref.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec navy">
+    <div class="lightning-bg" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="eyebrow">Trois étapes</span>
+      <h2 class="h2">Démarrer, c'est simple.</h2>
+      <div class="steps3">{etapes.map((e, i) => <div class="st"><div class="st-n">{i + 1}</div><h3>{e.t}</h3><p>{e.x}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="sec" id="rj-salles">
+    <div class="inner">
+      <span class="eyebrow">Ta salle</span>
+      <h2 class="h2">Les salles où nos coachs t'attendent.</h2>
+      <div class="rj-salles">
+        {sallesReseau.map((s: any) => (
+          <a class="rj-salle" href={`/salles/${s.slug}/`}>
+            <small>{s.ville}</small>
+            <b>{s.nom}</b>
+            <span>{s.adresse}</span>
+            {s.horaires && <span>{s.horaires}</span>}
+            <em>Voir la salle et ses coachs →</em>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="inner">
+      <span class="eyebrow">Ton rythme</span>
+      <h2 class="h2">Un exemple de reprise sur quatre semaines.</h2>
+      <p class="rj-note">Un repère général, pas un programme : ton coach l'adapte à ton niveau, à tes douleurs éventuelles et à ton emploi du temps. En cas de doute sur ta santé, demande l'avis de ton médecin avant de reprendre.</p>
+      <ol class="rj-plan">{plan.map((p, i) => <li><span class="rj-n" aria-hidden="true">{i + 1}</span><h3>{p.t}</h3><p>{p.x}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="sec" id="rj-coachs">
+    <div class="inner">
+      <span class="eyebrow">L'équipe</span>
+      <h2 class="h2">Choisis le coach qui te ressemble.</h2>
+      <div class="ob-coachs">{coaches.map((c: any) => <CoachCard slug={c.slug} prenom={c.prenom} nom={c.nom} salleNom={salleParSlug[c.salleSlug]?.nom ?? ''} tags={c.tags} photo={c.photo} avisGoogle={c.avisGoogle} role={c.role} />)}</div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="inner">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2">Questions fréquentes sur la reprise.</h2>
+      <div class="faq-list">{faqTout.map((f) => <details class="faq-item"><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+    </div>
+  </section>
+
+  {guides.length > 0 && (
+    <section class="sec">
+      <div class="inner">
+        <span class="eyebrow">Nos guides</span>
+        <h2 class="h2">Pour bien reprendre.</h2>
+        <div class="guides">{guides.map((a: any) => <a class="guide" href={`/blog/${a.slug}/`}><small>Guide{a.tempsLecture ? ` · ${a.tempsLecture} min` : ''}</small><b>{a.titre}</b><p>{a.extrait}</p><em>Lire le guide →</em></a>)}</div>
+        <div class="chips-row" style="margin-top: 22px;">
+          <a class="chip-link" href="/objectifs/remise-en-forme/">Remise en forme <small>Objectif</small></a>
+          <a class="chip-link" href="/objectifs/perte-de-poids/">Perte de poids <small>Objectif</small></a>
+          <a class="chip-link" href="/trouver-un-coach/">Trouver un coach <small>Tous les profils</small></a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="final">
+    <div class="final-bg" aria-hidden="true"></div>
+    <div class="inner">
+      <h2 class="h2">2027 peut commencer autrement.</h2>
+      <a class="btn-final" href="/score-sante/"><svg class="ic fill" aria-hidden="true"><use href="#i-bolt"></use></svg>Faire mon Score Santé gratuit<span class="shine" aria-hidden="true"></span></a>
+    </div>
+  </section>
+</div>
+</BaseLayout>
+
+<style>
+  .rb .phero { padding-bottom: 110px; }
+  .vb2 { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px 48px; align-items: start; }
+  .vb-list { list-style: none; margin: 0; padding: 24px 28px; display: grid; gap: 12px; background: #fff; border: 2px solid var(--line); border-radius: 24px; }
+  .vb-list li { display: flex; gap: 10px; font-size: 15.5px; line-height: 1.5; font-weight: 600; }
+  .vb-list li::before { content: ""; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; flex-shrink: 0; background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  .ob-coachs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+  .rj-salles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  .rj-salle { display: grid; gap: 4px; padding: 20px 22px; background: #fff; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 22px; text-decoration: none; color: inherit; min-width: 0; }
+  .rj-salle:hover { border-color: var(--blue); }
+  .rj-salle small { font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+  .rj-salle b { font-size: 20px; line-height: 1.2; }
+  .rj-salle span { font-size: 14.5px; line-height: 1.45; color: #4A5672; overflow-wrap: anywhere; }
+  .rj-salle em { margin-top: 8px; font-style: normal; font-weight: 700; color: var(--blue); }
+  .rj-note { max-width: 70ch; margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #4A5672; }
+  .rj-vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  .rj-vs-c { display: grid; gap: 10px; min-width: 0; }
+  .rj-vs-c p { margin: 0; padding: 16px 18px; border-radius: 18px; font-size: 15.5px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+  .rj-vs-c small { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+  .rj-avant { background: #fff; border: 2px dashed #C3D3F6; color: #5A6785; }
+  .rj-avant small { color: #4A5672; }
+  .rj-2027 { background: #fff; border: 2px solid var(--blue); border-bottom-width: 5px; color: #0B1E3D; }
+  .rj-2027 small { color: var(--blue); }
+  .rj-plan { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .rj-plan li { background: #fff; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 22px; padding: 20px; min-width: 0; }
+  .rj-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; margin-bottom: 12px; }
+  .rj-plan h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.25; color: #0B1E3D; }
+  .rj-plan p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #4A5672; }
+  @media (max-width: 960px) { .rj-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vb2 { grid-template-columns: 1fr; } .ob-coachs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+  @media (max-width: 640px) { .rj-vs, .rj-salles, .rj-plan { grid-template-columns: 1fr; } }
+</style>

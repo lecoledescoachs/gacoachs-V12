@@ -1,0 +1,168 @@
+/* Polish UI/UX : lisibilité, zones tactiles, cohérence des boutons. Chargé en dernier. */
+
+/* 1. Aucun texte sous 12 px */
+html body .tags, html body .ga-cg__tags, html body .lieu, html body .m-rail-pause,
+html body .door-tag, html body .hb-k, html body .hb-new, html body .bx-badge,
+html body .tile-badge, html body .sw-sign, html body .sw-loupe-txt, html body .fs-rank,
+html body .fs-info, html body .cba-lv, html body .cba-fx, html body .gauge-ex,
+html body .bc-go { font-size: max(12px, 1em); }
+html body .tags, html body .ga-cg__tags, html body .lieu { font-size: 12px; }
+html body .bg-niv, html body .bg-xp em { font-size: max(12px, 1.3cqw); }
+@media (max-width: 640px) { html body .bg-niv, html body .bg-xp em { font-size: max(12px, 2.6cqw); } }
+
+/* 2. Zones tactiles de 44 px (mobile et tablette tactile) */
+@media (max-width: 899px), (pointer: coarse) {
+  html body .btn-sm, html body .proto .salle-row .btn-sm, html body .m-suite,
+  html body .sw-flip, html body .btn-shuffle { min-height: 44px; }
+  html body main button:not(.sw-hot):not([class*="leaflet"]) { min-height: 44px; }
+  html body .sw-hot { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  html body .m-rail-pause { min-width: 44px; min-height: 44px; }
+  html body .lnk { display: inline-flex; align-items: center; min-height: 44px; }
+  html body .fs-s { display: inline-flex; align-items: center; min-height: 44px; }
+  html body .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
+}
+/* 3. Bandeau promo du haut : doublon avec le bouton fixe sur mobile */
+@media (max-width: 899px) { html body .proto .ribbon { display: none; } }
+
+/* 4. Chiffres du hero : grille propre au lieu de 3 lignes inégales */
+@media (max-width: 640px) {
+  html body .proto .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; justify-items: start; max-width: 340px; margin-inline: auto; text-align: left; }
+}
+
+/* 6. Mascotte Bamboo : plus discrète sur ordinateur */
+@media (min-width: 900px) { html body .bamboo__bubble { width: 52px; height: 52px; opacity: .92; } }
+
+/* 7. Mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* 8. Mobile d'abord : plancher de 12 px sur les petits textes restants */
+html body :is(.tags span, .ga-cg__tags span, .cg-front .tags span, .day, .medal small, .pr, .rj-px-v, .price-badge, .pg-tag, .pros-k, .rj-stc-k, .rj-pl-x, .gsh-n, .hb-k, .hb-new, .gd-duo__badge, .tile-badge, .door-tag, .cba-fx) { font-size: 12px !important; }
+html body small, html body sup { font-size: max(12px, .8em) !important; }
+html body label small { font-size: 12px !important; }
+
+/* 9. Mobile d'abord : zones tactiles de 44 px sur les liens de navigation secondaires */
+@media (max-width: 899px), (pointer: coarse) {
+  html body .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+  html body :is(.zone a, .subnav a, .br-chips a, .ap-fond-l a, .sm-more, .bh-go, .br-go, .src, .chip, .tc-chip, .fmt-more, .rj-stc-btn, .bc-src) { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* 10. Mobile d'abord : ancres sous l'en-tête fixe, tactile sans délai, texte non agrandi à la rotation */
+html { scroll-padding-top: 92px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html body :is(a, button, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }
+html body { -webkit-tap-highlight-color: rgba(47, 111, 237, .15); }
+
+/* 11. Performance : les sections sous la ligne de flottaison ne sont rendues qu'à l'approche */
+.proto > div > section:not(:first-child):not(.film-ga):not(.final):not(.phero):not([data-hero]),
+.proto > section:not(:first-child):not(.film-ga):not(.final):not(.phero):not([data-hero]) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* 12. Couche premium : surfaces plus fines, ombres douces, boutons sans effet « 3D », typographie resserrée */
+html body :is(.proto, .rb) {
+  --pm-line: rgba(19, 32, 59, .09);
+  --pm-s: 0 1px 2px rgba(11, 30, 61, .05), 0 8px 22px -12px rgba(11, 30, 61, .16);
+  --pm-m: 0 2px 4px rgba(11, 30, 61, .05), 0 22px 44px -22px rgba(11, 30, 61, .30);
+  --pm-glow: 0 10px 30px -10px rgba(47, 111, 237, .55);
+}
+html body :is(.proto, .rb) :is(.h2, h2) { letter-spacing: -.022em; text-wrap: balance; }
+html body :is(.proto, .rb) :is(.h1, h1) { letter-spacing: -.028em; text-wrap: balance; }
+html body :is(.proto, .rb) :is(.lead-p, .phero-lead, .sec p) { text-wrap: pretty; }
+
+/* Boutons : dégradé, reflet fin, halo, plus de socle opaque */
+html body :is(.proto, .rb) :is(.btn-primary, .lb-btn, .subnav a.subnav-cta) {
+  background: linear-gradient(180deg, #4a86ff 0%, #2f6fed 55%, #2860db 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 2px rgba(11, 30, 61, .25), var(--pm-glow);
+  border: 0; letter-spacing: .005em;
+  transition: transform .22s cubic-bezier(.2, .7, .2, 1), box-shadow .22s, filter .22s;
+}
+html body :is(.proto, .rb) :is(.btn-primary, .lb-btn, .subnav a.subnav-cta):hover {
+  transform: translateY(-2px); filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 2px 4px rgba(11, 30, 61, .25), 0 16px 34px -10px rgba(47, 111, 237, .7);
+}
+html body :is(.proto, .rb) :is(.btn-primary, .lb-btn):active { transform: translateY(0); filter: none; }
+html body :is(.proto, .rb) :is(.btn-ghost, .btn-glass) { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* Surfaces : cartes, tarifs, FAQ, options */
+html body :is(.proto, .rb) :is(.tile, .price, .ebx, .eq-opt, .faq-item, .guide, .ar-card, .pg-card) {
+  border: 1px solid var(--pm-line); border-bottom-width: 1px; border-radius: 20px;
+  background: #fff; box-shadow: var(--pm-s);
+  transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s, border-color .25s;
+}
+@media (hover: hover) {
+  html body :is(.proto, .rb) :is(.tile, .price, .guide, .ar-card):hover { transform: translateY(-4px); box-shadow: var(--pm-m); border-color: rgba(47, 111, 237, .28); }
+}
+html body :is(.proto, .rb) .faq-item[open] { border-color: rgba(47, 111, 237, .35); box-shadow: var(--pm-m); }
+html body :is(.proto, .rb) .price.is-reco { border-color: rgba(47, 111, 237, .55); box-shadow: 0 0 0 4px rgba(47, 111, 237, .10), var(--pm-m); }
+
+/* Étiquettes de section : sobres, sans cadre épais */
+html body :is(.proto, .rb) .eyebrow:not(.eyebrow-dark) {
+  display: block; width: fit-content; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; margin-bottom: 10px;
+}
+html body :is(.proto, .rb) :is(.sec, .tile, .inner) > .eyebrow:not(.eyebrow-dark) { color: #1f55c9; }
+html body :is(.proto, .rb) .navy .eyebrow:not(.eyebrow-dark) { color: #9cc3ff; }
+html body :is(.proto, .rb) .eyebrow:not(.eyebrow-dark)::before { display: none; }
+html body :is(.proto, .rb) :is(.center, [style*="text-align: center"], [style*="text-align:center"]) > .eyebrow:not(.eyebrow-dark) { margin-inline: auto; }
+html body .proto .doors .door:not(.is-hot) .door-t b { color: #13203b; }
+
+/* Bandes alternées : fond plus doux, séparation nette sans filet épais */
+html body :is(.proto, .rb) .sec.band:not(.navy) { background-color: #ebf1fe; }
+
+/* Bandeau cookies : discret, en bas à gauche sur ordinateur */
+@media (min-width: 900px) {
+  html body #cookie-banner.cookie-banner { left: 20px; right: auto; margin: 0; max-width: 400px; border: 1px solid rgba(255, 255, 255, .10); }
+  html body #cookie-banner .cookie-banner__inner { flex-direction: column; align-items: flex-start; }
+}
+
+/* Visuels d'offre : cadrage cohérent */
+html body :is(.proto, .rb) .bsr-img { border: 1px solid rgba(255, 255, 255, .06); box-shadow: 0 40px 70px -36px rgba(11, 30, 61, .7); }
+html body :is(.proto, .rb) .bsr-img img { aspect-ratio: 1200 / 630; object-fit: cover; }
+
+/* Focus clavier visible */
+html body :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid #2f6fed; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+
+/* 13. Tableaux comparatifs des articles */
+html body .ar-tab-w { overflow-x: auto; border: 1px solid rgba(19, 32, 59, .12); border-radius: 16px; background: #fff; }
+html body .ar-tab table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+html body .ar-tab :is(th, td) { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(19, 32, 59, .1); }
+html body .ar-tab thead th { background: #0b1e3d; color: #fff; font-weight: 700; }
+html body .ar-tab tbody tr:last-child > * { border-bottom: 0; }
+html body .ar-tab td:last-child { background: #f0f5ff; font-weight: 600; color: #13203b; }
+@media (max-width: 640px) {
+  html body .ar-tab thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html body .ar-tab :is(table, tbody, tr, th, td) { display: block; }
+  html body .ar-tab tbody th { padding-bottom: 6px; border: 0; font-size: 18px; color: #13203b; }
+  html body .ar-tab td { padding: 6px 16px; border: 0; }
+  html body .ar-tab td::before { content: attr(data-l); display: block; font-size: 13px; font-weight: 700; color: #1f55c9; }
+  html body .ar-tab td:last-child { padding-bottom: 14px; border-bottom: 1px solid rgba(19, 32, 59, .12); }
+}
+
+/* 14. « Appel offert » à la place des prix */
+html body :is(.proto, .rb) .price-call { font-family: var(--display); font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; color: #1f55c9; margin: 4px 0 6px; }
+
+/* 15. Lisibilité : pas de mot coupé au milieu, icônes visibles dans leurs pastilles blanches */
+@media (min-width: 641px) { html body :is(.proto, .rb) :is(.tile h3, .why h3) { overflow-wrap: break-word; hyphens: manual; } }
+html body .proto .bx-e { color: #1f55c9; }
+html body .proto .is-premium .price-call { color: #9cc3ff; }
+html body .proto .simu-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+html body .proto .simu-big small { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: 0; opacity: .85; }
+
+/* 16. Prix des offres pour les structures : « par mois » reste sur la ligne du montant */
+html body .proto .price-amt { white-space: nowrap; }
+html body .proto .price-amt small { font-size: 15px !important; letter-spacing: 0; }
+html body .proto .simu-big { white-space: nowrap; }
+html body .proto .simu-big small { font-size: 16px !important; }
+html body .proto .bsim-form .pr small { font-size: 12px !important; }
+html body .proto .bsim-form .pr { white-space: nowrap; }
+@media (max-width: 640px) {
+  html body .proto .prices > .tile.price { display: flex !important; flex-direction: column; align-items: stretch; gap: 6px; padding: 22px 20px; }
+  html body .proto .prices > .tile.price .btn-sm { margin-top: 16px; }
+}
+html body .proto .contrib { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+html body .proto .contrib button { min-width: 0; padding-inline: 4px; }
+
+/* 17. Titres de cartes : jamais de mot coupé au milieu sur téléphone */
+@media (max-width: 640px) { html body .proto :is(.tile h3, .why h3) { overflow-wrap: break-word; hyphens: manual; } }

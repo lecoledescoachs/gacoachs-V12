@@ -1,0 +1,146 @@
+---
+// Carte précise des clubs Basic-Fit où interviennent les coachs GA : épingles numérotées aux coordonnées exactes,
+// fiches (adresse, horaires, coachs, itinéraire). Données lues dans salles.json, salles-coordonnees.json et les fiches coachs :
+// toute salle ajoutée ou retirée de ces fichiers apparaît ou disparaît ici automatiquement.
+import sallesData from '../data/salles.json';
+import coords from '../data/salles-coordonnees.json';
+import { coachesReseau as coaches } from '../data/coaches.js';
+interface Props { id?: string; titre?: string }
+const { id = 'carte-clubs', titre = 'Les clubs où nos coachs interviennent.' } = Astro.props;
+const par = Object.fromEntries((coaches as any[]).map((c) => [c.slug, c]));
+const clubs = (sallesData as any[])
+  .filter((s) => s.reseauOfficiel !== false && (coords as any)[s.slug])
+  .map((s, i) => {
+    const c = (coords as any)[s.slug];
+    return {
+      n: i + 1, slug: s.slug, nom: s.nom, ville: s.ville, adresse: s.adresse, horaires: s.horaires || '',
+      lat: c.lat, lng: c.lng,
+      coachs: (s.coachs || []).map((sl: string) => par[sl]).filter(Boolean).map((k: any) => ({ slug: k.slug, prenom: k.prenom, photo: k.photo, note: k.avisGoogle?.note })),
+      itineraire: `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}&destination_place_id=&travelmode=driving`,
+    };
+  });
+const fmt = (n: number) => n.toFixed(1).replace('.', ',');
+---
+<section class="cc" id={id} aria-labelledby={`${id}-t`}>
+  <div class="inner">
+    <span class="eyebrow">📍 La carte du réseau</span>
+    <h2 class="h2" id={`${id}-t`}>{titre}</h2>
+    <p class="cc-lead">{clubs.length} clubs Basic-Fit autour d'Orléans. Chaque coach GA intervient dans son club de rattachement : choisis celui qui est sur ton trajet.</p>
+
+    <div class="cc-grid">
+      <div class="cc-mapw">
+        <div class="cc-map" id={`${id}-map`} role="region" aria-label={`Carte des ${clubs.length} clubs : ${clubs.map((c) => c.nom).join(', ')}. La liste des clubs, avec adresses et itinéraires, suit la carte.`}></div>
+        <p class="cc-credit">Fond de carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">contributeurs OpenStreetMap</a></p>
+      </div>
+
+      <ol class="cc-list">
+        {clubs.map((c) => (
+          <li class="cc-card" data-club={c.slug}>
+            <div class="cc-head">
+              <span class="cc-n" aria-hidden="true">{c.n}</span>
+              <div>
+                <h3>{c.nom}</h3>
+                <p class="cc-adr">{c.adresse}</p>
+              </div>
+            </div>
+            {c.horaires && <p class="cc-h">🕒 {c.horaires}</p>}
+            <ul class="cc-co" aria-label={`Coachs de ${c.nom}`}>
+              {c.coachs.map((k: any) => (
+                <li><a href={`/coachs/${k.slug}/`}><img src={k.photo} alt="" width="36" height="36" loading="lazy" decoding="async" /><span>{k.prenom}{k.note ? <small> ⭐ {fmt(k.note)}</small> : null}</span></a></li>
+              ))}
+            </ul>
+            <div class="cc-act">
+              <button type="button" class="cc-b cc-voir" data-voir={c.slug}>Voir sur la carte<span class="sr-only"> : {c.nom}</span></button>
+              <a class="cc-b cc-it" href={c.itineraire} target="_blank" rel="noopener noreferrer">Itinéraire<span class="sr-only"> vers {c.nom}, nouvel onglet</span></a>
+              <a class="cc-b cc-s" href={`/salles/${c.slug}/`}>Voir la salle<span class="sr-only"> {c.nom}</span></a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <script type="application/json" id={`${id}-data`} set:html={JSON.stringify(clubs)} />
+  </div>
+</section>
+
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+<script is:inline src="/vendor/leaflet/leaflet.js"></script>
+<script is:inline>
+  (function () {
+    function init() {
+      var root = document.getElementById('carte-clubs');
+      if (!root || typeof L === 'undefined') return;
+      var el = document.getElementById('carte-clubs-map');
+      var clubs = JSON.parse(document.getElementById('carte-clubs-data').textContent || '[]');
+      if (!clubs.length) return;
+      var calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var tactile = L.Browser.mobile;
+      var map = L.map(el, { scrollWheelZoom: false, dragging: !tactile, tap: false, zoomControl: true, attributionControl: false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+      var pts = clubs.map(function (c) { return [c.lat, c.lng]; });
+      map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
+      var marqueurs = {};
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]; }); }
+      clubs.forEach(function (c) {
+        var icon = L.divIcon({ className: 'cc-pin', html: '<span><b>' + c.n + '</b></span>', iconSize: [34, 42], iconAnchor: [17, 40], popupAnchor: [0, -36] });
+        var m = L.marker([c.lat, c.lng], { icon: icon, title: c.nom, alt: c.nom, keyboard: true }).addTo(map);
+        m.bindPopup('<strong>' + esc(c.nom) + '</strong><br>' + esc(c.adresse) + '<br><a href="/salles/' + c.slug + '/">Voir la salle</a> · <a href="' + c.itineraire + '" target="_blank" rel="noopener noreferrer">Itinéraire</a>');
+        m.on('click', function () { surligner(c.slug, false); });
+        marqueurs[c.slug] = m;
+      });
+      function surligner(slug, defiler) {
+        root.querySelectorAll('.cc-card').forEach(function (li) { li.classList.toggle('on', li.getAttribute('data-club') === slug); });
+        if (defiler) { var li = root.querySelector('.cc-card[data-club="' + slug + '"]'); if (li) li.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' }); }
+      }
+      root.querySelectorAll('[data-voir]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var slug = b.getAttribute('data-voir'); var m = marqueurs[slug]; if (!m) return;
+          surligner(slug, false);
+          if (calme) map.setView(m.getLatLng(), 15); else map.flyTo(m.getLatLng(), 15, { duration: 0.8 });
+          m.openPopup();
+          el.scrollIntoView({ block: 'center', behavior: calme ? 'auto' : 'smooth' });
+        });
+      });
+      setTimeout(function () { map.invalidateSize(); }, 300);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  })();
+</script>
+
+<style is:global>
+.cc{padding:56px 0;background:#fff}
+.cc-lead{margin:10px 0 24px;max-width:62ch;color:#4A5672}
+.cc-grid{display:grid;grid-template-columns:1fr;gap:20px}
+.cc-mapw{min-width:0}
+.cc-map{height:360px;border-radius:20px;border:2px solid #C3D3F6;border-bottom-width:5px;overflow:hidden;background:#E6EEFE;z-index:0}
+.cc-credit{margin:6px 4px 0;font-size:12px;color:#5A6785;text-align:right}
+.cc-credit a{color:#5A6785;text-decoration:underline}
+.cc-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;min-width:0}
+.cc-card{background:#fff;border:2px solid #E1E8FA;border-bottom-width:5px;border-radius:18px;padding:14px;transition:border-color .2s;min-width:0}
+.cc-card.on{border-color:#2F6FED}
+.cc-head{display:flex;gap:12px;align-items:flex-start}
+.cc-head h3{margin:0;font-size:1.1rem;color:#13203B;line-height:1.25}
+.cc-adr{margin:2px 0 0;font-size:.9rem;color:#4A5672}
+.cc-n{flex:none;width:32px;height:32px;border-radius:50%;background:#0B1E3D;color:#fff;display:grid;place-items:center;font-weight:700}
+.cc-h{margin:10px 0 0;font-size:.9rem;color:#13203B}
+.cc-co{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.cc-co a{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border:2px solid #E1E8FA;border-radius:999px;color:#13203B;text-decoration:none;font-weight:700;font-size:.9rem}
+.cc-co a:hover{border-color:#2F6FED}
+.cc-co img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top;background:#E6EEFE}
+.cc-co small{font-weight:600;color:#8A4F00}
+.cc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cc-b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;font:inherit;font-weight:700;font-size:.92rem;text-decoration:none;cursor:pointer;border:2px solid #C3D3F6;border-bottom-width:4px;background:#fff;color:#1F55C9}
+.cc-b:hover{border-color:#2F6FED}
+.cc-voir{background:#2F6FED;border-color:#1F55C9;color:#fff}
+.cc-pin{background:none;border:0}
+.cc-pin span{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0B1E3D;border:3px solid #fff;box-shadow:0 3px 10px rgba(11,30,61,.45)}
+.cc-pin span{color:#fff;font:700 15px/1 system-ui,sans-serif}
+.cc-pin b{display:block;transform:rotate(45deg);font-weight:700}
+.cc .leaflet-popup-content{font:inherit;font-size:13px;line-height:1.45;margin:12px 14px}
+.cc .leaflet-popup-content a{color:#1F55C9;font-weight:700}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:900px){
+  .cc-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:28px}
+  .cc-mapw{position:sticky;top:96px}
+  .cc-map{height:560px}
+}
+</style>

@@ -1,0 +1,36 @@
+.film-ga { position: relative; overflow: hidden; background: #060d1f; color: #fff; height: 660px; isolation: isolate; }
+.film-ga canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.film-ga__txt { position: absolute; z-index: 1; left: 20px; right: 20px; top: 26px; pointer-events: none; }
+.film-ga__txt::before { content: ''; position: absolute; z-index: -1; inset: -30px -20px -30px; background: linear-gradient(180deg, rgba(5, 10, 24, .92) 55%, rgba(5, 10, 24, 0)); }
+.film-ga__nom { display: block; font: 700 14px/1.3 'Nunito Sans', system-ui, sans-serif; color: #9cc3ff; margin: 0 0 6px; }
+.film-ga__caps { display: grid; }
+.film-ga .film-ga__caps p { grid-area: 1 / 1; margin: 0; max-width: 21em; color: #fff; font: 700 25px/1.14 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif !important; letter-spacing: -.015em; text-wrap: balance; opacity: 0; transform: translateY(14px); transition: opacity .3s ease, transform .3s cubic-bezier(.5, 0, .75, 0); }
+.film-ga .film-ga__caps p.on { opacity: 1; transform: none; transition: opacity .6s ease .28s, transform .8s cubic-bezier(.16, 1, .3, 1) .28s; }
+.film-ga .film-ga__caps small { display: block; margin-top: 6px; font: 600 16px/1.36 'Nunito Sans', system-ui, sans-serif !important; letter-spacing: 0; color: #c4d6fb; text-wrap: pretty; }
+.film-ga__bas { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 14px; display: flex; align-items: center; gap: 16px; }
+.film-ga__barre { flex: 1; max-width: 340px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .24); overflow: hidden; }
+.film-ga__barre i { display: block; height: 100%; background: #7fb2ff; transform: scaleX(0); transform-origin: 0 50%; }
+.film-ga__bas [data-pause] { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .28); background: rgba(6, 13, 31, .7); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.film-ga__bas svg path { stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.film-ga__bas svg .l, .film-ga.en-pause .film-ga__bas svg .p { display: none; }
+.film-ga.en-pause .film-ga__bas svg .l { display: inline; fill: currentColor; }
+.film-acc.film-acc { height: calc(100svh - 72px - 84px); min-height: 560px; max-height: 1100px; }
+.film-acc .film-ga__caps p { font-size: 29px !important; }
+.film-acc__cta { display: none; }
+@media (min-width: 900px) {
+  .film-ga { height: clamp(540px, 50vw, 720px); }
+  .film-ga__txt { left: max(40px, calc((100vw - 1120px) / 2)); right: auto; top: 50%; transform: translateY(-50%); width: min(33%, 440px); }
+  .film-ga__txt::before { inset: -160px -70px -160px -400px; background: radial-gradient(ellipse at 42% 50%, rgba(5, 10, 24, .88), rgba(5, 10, 24, 0) 68%); }
+  .film-ga__nom { font-size: 16px; margin-bottom: 12px; }
+  .film-ga .film-ga__caps p { font-size: clamp(32px, 3vw, 46px) !important; }
+  .film-ga .film-ga__caps small { font-size: 19px !important; margin-top: 14px; }
+  .film-ga__bas { left: max(40px, calc((100vw - 1120px) / 2)); right: max(40px, calc((100vw - 1120px) / 2)); bottom: 26px; }
+  .film-acc.film-acc { height: calc(100svh - 72px); min-height: 560px; }
+  .film-acc .film-ga__txt { pointer-events: auto; }
+  .film-acc .film-ga__caps p { font-size: clamp(36px, 3.6vw, 56px) !important; }
+  .film-acc__cta { display: inline-flex; align-items: center; min-height: 54px; margin-top: 30px; padding: 0 28px; border-radius: 14px; background: #2f6fed; color: #fff; font: 700 18px/1 'Baloo 2', system-ui, sans-serif; text-decoration: none; transition: background .2s, transform .2s; }
+  .film-acc__cta:hover { background: #4a86ff; transform: translateY(-2px); }
+}
+/* le bandeau de chiffres remonte d'habitude sur le héros : pas sur le film */
+html body .film-ga ~ .facts, html body .film-ga ~ .facts .facts-in { margin-top: 0 !important; }
+html body .film-ga ~ .facts { padding-top: 32px; }

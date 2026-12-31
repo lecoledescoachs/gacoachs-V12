@@ -1,0 +1,60 @@
+/* Appel offert de 10 minutes (pages pros et fiches coachs) */
+html body .apd { background: #f5f8ff; padding: 28px 16px; }
+.apd__in { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; background: #fff; border: 1px solid #d9e5fd; border-radius: 22px; padding: 20px; box-shadow: 0 14px 34px rgba(19, 48, 110, .09); }
+.apd__img { width: 84px; height: 84px; border-radius: 50%; overflow: hidden; border: 3px solid #2f6fed; background: #0b1e3d; }
+.apd__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.apd__img--c img { height: 200%; object-position: 50% 18%; transform: translateY(-9%) scale(1.2); transform-origin: 50% 20%; }
+.apd__txt { display: contents; }
+.apd__k { display: none; }
+html body .apd h2 { margin: 0; font: 700 23px/1.16 var(--display, sans-serif); color: #0b1e3d; text-wrap: balance; text-align: left; }
+html body .apd p { grid-column: 1 / -1; margin: 0; font-size: 16.5px; line-height: 1.5; color: #44536f; text-wrap: pretty; text-align: left; }
+.apd p b { color: #0b1e3d; }
+.apd__act { grid-column: 1 / -1; display: grid; gap: 10px; text-align: center; }
+html body .apd a.apd__b { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 10px 24px; border-radius: 14px; background: #1f5be0; color: #fff; font: 700 17px/1.2 var(--display, sans-serif); text-decoration: none; white-space: nowrap; transition: background .2s; }
+html body .apd a.apd__b:hover { background: #1849b8; }
+html body .apd a.apd__b--wa { background: #25d366; color: #05301a; }
+html body .apd a.apd__b--wa:hover { background: #1fbf5b; }
+.apd a.apd__b:focus-visible { outline: 3px solid #0b1e3d; outline-offset: 3px; }
+html body .apd__act small { color: #55637e; font-size: 14px !important; }
+.apd__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 860px) {
+  html body .apd { padding: 36px 32px; }
+  .apd__in { grid-template-columns: 132px 1fr auto; gap: 30px; padding: 26px 30px; }
+  .apd__img { width: 132px; height: 132px; border-width: 4px; }
+  .apd__txt { display: block; }
+  .apd__k { display: block; margin-bottom: 4px; color: #1f55c9; font-weight: 700; font-size: 15px; }
+  html body .apd h2 { font-size: 30px; margin-bottom: 8px; }
+  html body .apd p { font-size: 17px; }
+  .apd__act { grid-column: auto; }
+}
+/* plusieurs coachs : pages villes et salles */
+.apd .apd__in--eq { grid-template-columns: 1fr; }
+.apd .apd__k--v { display: block; margin-bottom: 4px; color: #1f55c9; font-weight: 700; font-size: 15px; }
+html body .apd .apd__in--eq h2 { margin-bottom: 8px; }
+html body .apd .apd__eq { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+html body .apd .apd__eq li { margin: 0; padding: 0; display: block; }
+html body .apd .apd__eq a { display: grid; justify-items: center; gap: 6px; min-height: 44px; padding: 14px 6px 12px; border: 1px solid #d9e5fd; border-radius: 16px; background: #f7faff; text-decoration: none; transition: border-color .2s, background .2s; }
+html body .apd .apd__eq a:hover { border-color: #2f6fed; background: #eef4ff; }
+.apd .apd__eq a:focus-visible { outline: 3px solid #0b1e3d; outline-offset: 2px; }
+.apd .apd__eq .apd__img { width: 72px; height: 72px; }
+.apd .apd__eq b { color: #0b1e3d; font: 700 18px/1.2 var(--display, sans-serif); }
+.apd .apd__eq i { font-style: normal; font-weight: 700; font-size: 14.5px; color: #1f55c9; }
+@media (min-width: 860px) {
+  .apd .apd__in--eq { grid-template-columns: minmax(280px, .8fr) 1.2fr; }
+  html body .apd .apd__eq { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+}
+@media (min-width: 860px) { html body .apd .apd__eq:has(li:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+html body .facts + .apd { padding-top: 48px; }
+/* version « directeur » : fond nuit et halo lumineux qui respire autour de la photo */
+.apd--dir .apd__in { background: radial-gradient(120% 160% at 8% 50%, #17315f 0%, #0b1a36 46%, #070f22 100%); border-color: rgba(150, 185, 255, .28); box-shadow: 0 18px 44px rgba(7, 15, 34, .28); }
+html body .apd--dir h2, .apd--dir p b { color: #fff; }
+html body .apd--dir p { color: #cbd8f2; }
+.apd--dir .apd__k { color: #9cc3ff; }
+html body .apd--dir .apd__act small { color: #b4c4e4; }
+html body .apd--dir a.apd__b:focus-visible { outline-color: #fff; }
+.apd--dir .apd__img { position: relative; overflow: visible; border: 0; box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(255, 255, 255, .5); }
+.apd--dir .apd__img::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 34px 12px rgba(255, 255, 255, .5), 0 0 76px 28px rgba(160, 195, 255, .42); animation: apd-halo 3.2s ease-in-out infinite; }
+.apd--dir .apd__img img { position: relative; border-radius: 50%; }
+@keyframes apd-halo { 0%, 100% { opacity: .35; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.05); } }
+@media (max-width: 859px) { .apd--dir .apd__in { padding: 26px 22px 20px; gap: 18px 20px; } .apd--dir .apd__img::before { box-shadow: 0 0 22px 8px rgba(255, 255, 255, .5), 0 0 46px 16px rgba(160, 195, 255, .42); } }
+@media (prefers-reduced-motion: reduce) { .apd--dir .apd__img::before { animation: none; opacity: .8; } }

@@ -1,0 +1,40 @@
+---
+// Film de la page (45 à 60 s), sous le héros. Scénarios : src/data/films-longs.ts
+import '../../styles/film-ga.css';
+import AppelDecouverte from '../AppelDecouverte.astro';
+import { APPELS } from '../../data/appel-decouverte';
+import { FILMS, accueil, janvier, objectif, salle as filmSalle, ville as filmVille, type Plan } from '../../data/films-longs';
+import sallesData from '../../data/salles.json';
+import coords from '../../data/salles-coordonnees.json';
+import villes from '../../data/villes.json';
+import vc from '../../data/villes-coordonnees.json';
+import { coachesReseau as coaches } from '../../data/coaches.js';
+interface Props { film: string; ville?: any; salle?: any; nom?: string }
+const { film, ville, salle, nom } = Astro.props;
+const salles = (sallesData as any[]).filter((s) => s.reseauOfficiel !== false).map((s) => ({
+  slug: s.slug, nom: s.nom, court: s.nom.replace('Basic-Fit ', ''), ville: s.ville, ...(coords as any)[s.slug],
+  coachs: (s.coachs || []).map((k: string) => (coaches as any[]).find((c) => c.slug === k)).filter(Boolean).map((c: any) => ({ prenom: c.prenom, photo: c.photo, salle: s.nom.replace('Basic-Fit ', '') })),
+}));
+const equipe = salles.flatMap((s) => s.coachs);
+const lv = (villes as any[]).filter((v) => (vc as any)[v.slug]).map((v) => ({ nom: v.nom, ...(vc as any)[v.slug] }));
+let plans: Plan[], titre = nom ?? 'Coaching sportif', lieux: any = null, images: string[] = [];
+if (film === 'accueil') { plans = accueil(salles, lv.length); titre = 'GA Coachs'; lieux = { salles, villes: lv, basicfit: '/images/logos/trim/basic-fit.webp', logos: [] }; images = [...equipe.map((c: any) => c.photo), '/images/logos/trim/basic-fit.webp']; }
+else if (film === 'ville') { const ss = salles.filter((s) => (ville.salleSlugs || []).includes(s.slug)); const l = ss.flatMap((s) => s.coachs); plans = filmVille({ nom: ville.nom, ...(vc as any)[ville.slug] }, ss, l); titre = `Coach sportif à ${ville.nom}`; images = l.map((c: any) => c.photo); }
+else if (film === 'salle') { const s = salles.find((x) => x.slug === salle.slug)!; plans = filmSalle(s, s.coachs); titre = s.nom; images = s.coachs.map((c: any) => c.photo); }
+else if (film === 'janvier') { plans = janvier(equipe); titre = 'Reprise de janvier'; images = equipe.map((c: any) => c.photo); }
+else if (FILMS[film]) { plans = FILMS[film].plans; titre = nom ?? FILMS[film].nom; }
+else { plans = objectif(film, equipe, nom ?? 'Coaching sportif'); images = equipe.map((c: any) => c.photo); }
+const lier = (s = '') => s.replace(/ ([?!:;»%€])/g, '\u00a0$1').replace(/(«) /g, '$1\u00a0').replace(/ (\S{1,12})$/, '\u00a0$1');
+const json = JSON.stringify({ plans: plans.map(({ d, sc, plein, off, lie }) => ({ d, sc, plein, off, lie })), lieux, images }).replace(/</g, '\\u003c');
+---
+<section class:list={['film-ga', { 'film-acc': film === 'accueil' }]} data-film={film} aria-label={`Film : ${titre}`}>
+  <canvas role="img" aria-label={`Film animé, sans son. ${plans.map((p) => `${p.t}. ${p.s ?? ''}`).join(' ')}`}></canvas>
+  <div class="film-ga__txt">{film !== 'accueil' && <span class="film-ga__nom" aria-hidden="true">{titre}</span>}
+    <div class="film-ga__caps" aria-hidden="true">{plans.map((p, i) => <p data-cap class:list={{ on: i === 0 }}>{p.plein === 'villes' ? <Fragment><span data-compte>{lv.length}</span>{lier(p.t.replace(/^\d+/, ''))}</Fragment> : lier(p.t)}{p.s && <small>{lier(p.s)}</small>}</p>)}</div>
+    {film === 'accueil' && <a class="film-acc__cta" href="/trouver-un-coach/">Trouver mon coach</a>}</div>
+  <div class="film-ga__bas"><span class="film-ga__barre" data-barre aria-hidden="true"><i></i></span>
+    <button type="button" data-pause aria-label="Mettre le film en pause"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path class="p" d="M8 5v14M16 5v14" /><path class="l" d="M8 5l11 7-11 7z" /></svg></button></div>
+  <script type="application/json" set:html={json} />
+</section>
+{APPELS[film] && <AppelDecouverte page={film} />}
+<script>import '../../scripts/film-long';</script>
